@@ -5,6 +5,7 @@ import discord
 import mysql.connector
 from discord import app_commands
 from discord.ext import commands
+from discord.utils import escape_markdown
 
 from dictator.settings import config
 from dictator.db_manager import db_connection as db_conn
@@ -320,6 +321,7 @@ class Admin(commands.Cog):
             )
             users = db.fetchall()
 
+        character_name = escape_markdown(character_name)
         if not users:
             embed = discord.Embed(
                 title=f"No results for the character '{character_name}'.",
@@ -347,8 +349,14 @@ class Admin(commands.Cog):
         for u in users:
             found_user = await self.dictator.fetch_user(u[0])
             death_time = u[1].replace(tzinfo=timezone.utc)
-            embed.add_field(name="Game username:", value=u[2], inline=True)
-            embed.add_field(name="Discord user:", value=found_user, inline=True)
+            embed.add_field(
+                name="Game username:", value=escape_markdown(u[2]), inline=True
+            )
+            embed.add_field(
+                name="Discord user:",
+                value=escape_markdown(str(found_user)),
+                inline=True,
+            )
             embed.add_field(
                 name="Died:",
                 value=f"{discord.utils.format_dt(death_time, 'R')}",
